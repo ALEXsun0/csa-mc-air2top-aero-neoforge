@@ -1,0 +1,76 @@
+plugins {
+    id 'net.neoforged.moddev' apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+
+    group = rootProject.mod_group_id
+    version = rootProject.mod_version
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+    }
+}
+
+configure([project(':aero'), project(':aero-server')]) {
+    apply plugin: 'net.neoforged.moddev'
+
+    ext.mod_id = [
+        aero         : 'csa_aero_bridge',
+        'aero-server': 'csa_aero_bridge_server',
+    ][project.name]
+    ext.mod_name = [
+        aero         : 'CSA Aero Bridge',
+        'aero-server': 'CSA Aero Bridge Server',
+    ][project.name]
+    ext.mod_description = [
+        aero         : 'CSA flight recorder content block for Create Aeronautics.',
+        'aero-server': 'Server-side Create Aeronautics stable-cruise certification addon for CSA Flag Bridge.',
+    ][project.name]
+    ext.mod_license = 'MIT'
+
+    neoForge {
+        enable {
+            version = rootProject.neo_version
+            disableRecompilation = true
+        }
+        mods {
+            "${project.mod_id}" {
+                sourceSet sourceSets.main
+            }
+        }
+    }
+
+    tasks.withType(ProcessResources).configureEach {
+        def replaceProperties = [
+            minecraft_version      : rootProject.minecraft_version,
+            minecraft_version_range: rootProject.minecraft_version_range,
+            neo_version            : rootProject.neo_version,
+            neo_version_range      : rootProject.neo_version_range,
+            loader_version_range   : rootProject.loader_version_range,
+            mod_id                 : project.mod_id,
+            mod_name               : project.mod_name,
+            mod_description        : project.mod_description,
+            mod_license            : project.mod_license,
+            mod_version            : rootProject.mod_version,
+        ]
+        inputs.properties replaceProperties
+        filesMatching('META-INF/neoforge.mods.toml') {
+            expand replaceProperties
+        }
+    }
+}
+
+project(':flag-bridge-api') {
+    apply plugin: 'net.neoforged.moddev'
+
+    neoForge {
+        enable {
+            version = rootProject.neo_version
+            disableRecompilation = true
+        }
+    }
+}
